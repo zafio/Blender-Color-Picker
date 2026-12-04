@@ -14,7 +14,7 @@ It works in **Texture Paint**, **Vertex Paint** and **Weight Paint**, and it is 
 
 ## Installation
 
-Version 1.6.0, for **Blender 4.5 and newer**.
+Version 1.6.1, for **Blender 4.5 and newer**.
 
 1. Download the repository as a zip: **[main.zip](https://github.com/zafio/Blender-Color-Picker/archive/refs/heads/main.zip)** (or *Code > Download ZIP* on GitHub).
 2. In Blender, go to *Edit > Preferences > Get Extensions*, open the menu in the top-right corner and choose *Install from Disk…*, then select the zip. You can also drag and drop the zip into Blender.

@@ -617,14 +617,21 @@ class Colpk(object):
         if event.type in HSV_ADJUST_KEYS:
             comp = HSV_ADJUST_KEYS[event.type]
             if event.value == 'PRESS' and self.hsv_adjust != comp:
+                if getattr(self.main_tuoy, 'sublado', None):
+                    # A widget is being dragged; don't fight it.
+                    return {'RUNNING_MODAL'}
                 if self.hsv_adjust:
                     self.end_hsv_adjust(context)
                 self.start_hsv_adjust(context, event, comp)
             elif event.value == 'RELEASE' and self.hsv_adjust == comp:
                 self.end_hsv_adjust(context)
             return {'RUNNING_MODAL'}
-        if self.hsv_adjust and event.type in {'MOUSEMOVE', 'INBETWEEN_MOUSEMOVE'}:
-            self.apply_hsv_adjust(event)
+        if self.hsv_adjust:
+            if event.type in {'MOUSEMOVE', 'INBETWEEN_MOUSEMOVE'}:
+                self.apply_hsv_adjust(event)
+            # Swallow everything else while a key adjust is active: a click or a
+            # pen touch would otherwise reach the widget under the cursor (e.g. the
+            # SV square) and change the other values too.
             return {'RUNNING_MODAL'}
         return None
 

@@ -22,6 +22,7 @@ FACTOR_NUM_CHAR = 0.185  # 6666
 HSV_ADJUST_KEYS = {'H': 'h', 'S': 's', 'V': 'v', 'R': 'r', 'G': 'g', 'B': 'b'}
 # Mouse travel (in px, before UI scale) for a full 0..1 sweep.
 HSV_ADJUST_RANGE_PX = 400
+GRAB_WRAP_MARGIN_PX = 20
 HSV_ADJUST_MIN = 0.00001  # Same floor as the S/V sliders, keeps hue from collapsing.
 # Mouse wheel: which component each layout changes, and the step per notch.
 WHEEL_COMPONENT = {'SV_RECT': 'h', 'SV_H_RECT': 'h', 'HS_CIRC': 'v'}
@@ -627,7 +628,8 @@ class Colpk(object):
                 self.end_hsv_adjust(context)
             return {'RUNNING_MODAL'}
         if self.hsv_adjust:
-            if event.type in {'MOUSEMOVE', 'INBETWEEN_MOUSEMOVE'}:
+            # Only MOUSEMOVE: in-between events repeat positions already reported.
+            if event.type == 'MOUSEMOVE':
                 self.apply_hsv_adjust(event)
             # Swallow everything else while a key adjust is active: a click or a
             # pen touch would otherwise reach the widget under the cursor (e.g. the
@@ -642,21 +644,29 @@ class Colpk(object):
         # other channels are rebuilt from this snapshot so nothing else drifts.
         self.adjust_locked = tuple(color.hsv) if comp in 'hsv' else tuple(color)
         self.hsv_value = getattr(color, comp)
-        # Continuous grab: the cursor is warped back here after every move.
+        # Continuous grab: the cursor wraps at the window edges; it goes back
+        # to where the key was pressed when the adjust ends.
         self.grab_window = context.window
         self.grab_anchor = (event.mouse_x, event.mouse_y)
+        self.hsv_last_x = event.mouse_x
         Cursor.set_icon(context, CursorIcon.SCROLL_X)
 
     def apply_hsv_adjust(self, event):
-        ax, ay = self.grab_anchor
-        dx = event.mouse_x - ax
-        if not dx and event.mouse_y == ay:
-            return  # Our own warp event (or no movement).
-        try:
-            self.grab_window.cursor_warp(ax, ay)
-        except Exception:
-            # Warping unsupported (e.g. some Wayland setups): fall back to a free cursor.
-            self.grab_anchor = (event.mouse_x, event.mouse_y)
+        x = event.mouse_x
+        dx = x - self.hsv_last_x
+        self.hsv_last_x = x
+        width = self.grab_window.width
+        if abs(dx) > width // 4:
+            return  # Stale event from before a wrap; not real movement.
+        margin = GRAB_WRAP_MARGIN_PX
+        if x < margin or x > width - margin:
+            # Wrap to the other side, like Blender's own continuous grab.
+            new_x = width - margin * 2 if x < margin else margin * 2
+            try:
+                self.grab_window.cursor_warp(new_x, event.mouse_y)
+                self.hsv_last_x = new_x
+            except Exception:
+                pass  # Warping unsupported (e.g. some Wayland setups): free cursor.
         if not dx:
             return
         delta = dx / (HSV_ADJUST_RANGE_PX * self.ui_scale)
@@ -715,6 +725,10 @@ class Colpk(object):
         if not self.hsv_adjust:
             return
         self.hsv_adjust = None
+        try:
+            self.grab_window.cursor_warp(*self.grab_anchor)
+        except Exception:
+            pass
         self.confirm_color()
         if context:
             Cursor.set_icon(context, CursorIcon.DEFAULT)

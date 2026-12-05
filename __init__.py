@@ -17,7 +17,7 @@ bl_info = {
     "author": "J. Fran Matheu (@jfranmatheu), Zafio",
     "description": "",
     "blender": (4, 5, 0),
-    "version": (1, 7, 0),
+    "version": (1, 7, 1),
     "location": "3D Viewport > Paint tab in sidebar (Texture/Vertex/Weight paint)",
     "warning": "",
     "category": "Interface"

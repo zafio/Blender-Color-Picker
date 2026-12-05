@@ -14,7 +14,7 @@ It works in **Texture Paint**, **Vertex Paint** and **Weight Paint**, and it is 
 
 ## Installation
 
-Version 1.7.0, for **Blender 4.5 and newer**.
+Version 1.7.1, for **Blender 4.5 and newer**.
 
 1. Download the repository as a zip: **[main.zip](https://github.com/zafio/Blender-Color-Picker/archive/refs/heads/main.zip)** (or *Code > Download ZIP* on GitHub).
 2. In Blender, go to *Edit > Preferences > Get Extensions*, open the menu in the top-right corner and choose *Install from Disk…*, then select the zip. You can also drag and drop the zip into Blender.
@@ -52,7 +52,7 @@ These work in Texture Paint and Vertex Paint while you hold `Space` (or while th
 | Add `Shift` while moving | Fine adjustment (10× slower). |
 | Mouse wheel | **SV Square** and **SV+H Square & Ring**: change the **hue**. **HS Circle**: change the **value**. Hold `Shift` for smaller steps. |
 
-Moving the mouse the width of the picker covers the full 0 to 1 range. The cursor stays in place while you hold the key (continuous grab), so you can keep dragging in one direction as long as you need. Only the channel of the key you're holding changes: the others stay locked at the values they had when you pressed it. When you release `H`, `S`, `V`, `R`, `G` or `B`, the new color is added to the recent colors, like after dragging a slider. After scrolling, the color is added once when you press another key, click, or close the picker.
+Moving the mouse the width of the picker covers the full 0 to 1 range. While you hold the key the cursor wraps around at the window edges (continuous grab), so you can keep dragging in one direction as long as you need; it goes back to where it was when you release the key. Only the channel of the key you're holding changes: the others stay locked at the values they had when you pressed it. When you release `H`, `S`, `V`, `R`, `G` or `B`, the new color is added to the recent colors, like after dragging a slider. After scrolling, the color is added once when you press another key, click, or close the picker.
 
 ## Picker layouts
 

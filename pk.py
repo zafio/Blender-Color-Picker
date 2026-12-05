@@ -21,7 +21,7 @@ FACTOR_NUM_CHAR = 0.185  # 6666
 # left/right to change that HSV or RGB component.
 HSV_ADJUST_KEYS = {'H': 'h', 'S': 's', 'V': 'v', 'R': 'r', 'G': 'g', 'B': 'b'}
 # Mouse travel (in px, before UI scale) for a full 0..1 sweep.
-HSV_ADJUST_RANGE_PX = 400
+HSV_ADJUST_RANGE_PX = 340
 GRAB_WRAP_MARGIN_PX = 20
 HSV_ADJUST_MIN = 0.00001  # Same floor as the S/V sliders, keeps hue from collapsing.
 # Mouse wheel: which component each layout changes, and the step per notch.
@@ -659,7 +659,8 @@ class Colpk(object):
         if abs(dx) > width // 4:
             return  # Stale event from before a wrap; not real movement.
         margin = GRAB_WRAP_MARGIN_PX
-        if x < margin or x > width - margin:
+        # No continuous grab for hue: it already loops, the cursor moves freely.
+        if self.hsv_adjust != 'h' and (x < margin or x > width - margin):
             # Wrap to the other side, like Blender's own continuous grab.
             new_x = width - margin * 2 if x < margin else margin * 2
             try:
@@ -724,11 +725,13 @@ class Colpk(object):
     def end_hsv_adjust(self, context=None):
         if not self.hsv_adjust:
             return
+        grabbed = self.hsv_adjust != 'h'
         self.hsv_adjust = None
-        try:
-            self.grab_window.cursor_warp(*self.grab_anchor)
-        except Exception:
-            pass
+        if grabbed:
+            try:
+                self.grab_window.cursor_warp(*self.grab_anchor)
+            except Exception:
+                pass
         self.confirm_color()
         if context:
             Cursor.set_icon(context, CursorIcon.DEFAULT)

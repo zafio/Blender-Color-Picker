@@ -637,13 +637,26 @@ class Colpk(object):
 
     def start_hsv_adjust(self, context, event, comp):
         self.hsv_adjust = comp
-        self.hsv_last_x = event.mouse_x
-        self.hsv_value = getattr(self.color_user.color, comp)
+        color = self.color_user.color
+        # Snapshot of the whole color: only `comp` changes from here on, the
+        # other channels are rebuilt from this snapshot so nothing else drifts.
+        self.adjust_locked = tuple(color.hsv) if comp in 'hsv' else tuple(color)
+        self.hsv_value = getattr(color, comp)
+        # Continuous grab: the cursor is warped back here after every move.
+        self.grab_window = context.window
+        self.grab_anchor = (event.mouse_x, event.mouse_y)
         Cursor.set_icon(context, CursorIcon.SCROLL_X)
 
     def apply_hsv_adjust(self, event):
-        dx = event.mouse_x - self.hsv_last_x
-        self.hsv_last_x = event.mouse_x
+        ax, ay = self.grab_anchor
+        dx = event.mouse_x - ax
+        if not dx and event.mouse_y == ay:
+            return  # Our own warp event (or no movement).
+        try:
+            self.grab_window.cursor_warp(ax, ay)
+        except Exception:
+            # Warping unsupported (e.g. some Wayland setups): fall back to a free cursor.
+            self.grab_anchor = (event.mouse_x, event.mouse_y)
         if not dx:
             return
         delta = dx / (HSV_ADJUST_RANGE_PX * self.ui_scale)
@@ -655,8 +668,19 @@ class Colpk(object):
             self.hsv_value = min(max(self.hsv_value + delta, HSV_ADJUST_MIN), 1.0)
         else:  # r, g, b
             self.hsv_value = min(max(self.hsv_value + delta, 0.0), 1.0)
-        # Track the value ourselves so repeated HSV<->RGB round trips don't drift.
-        self.set_component(self.hsv_adjust, self.hsv_value)
+        # Rebuild the color from the locked snapshot with only this channel changed.
+        comp = self.hsv_adjust
+        values = list(self.adjust_locked)
+        values['hsv'.index(comp) if comp in 'hsv' else 'rgb'.index(comp)] = self.hsv_value
+        color = self.color_user.color
+        if comp in 'hsv':
+            color.hsv = values
+        else:
+            color[:] = values
+        self.color_user.color = color
+        for callback in self.hsv_sync_callbacks:
+            callback()
+        self.ctx_region.tag_redraw()
 
     def set_component(self, comp, value):
         color = self.color_user.color

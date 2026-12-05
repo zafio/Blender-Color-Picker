@@ -24,7 +24,7 @@ Absolutely. Download it from [GitHub](https://github.com/zafio/Blender-Color-Pic
 
 ### Which Blender versions are supported?
 
-This fork (1.6.1) needs **Blender 4.5 or newer** and also runs on 5.x. Builds for Blender 2.93 to 4.1 are in the [original repository's `releases` folder](https://github.com/jfranmatheu/Blender-Color-Picker/tree/main/releases). They don't receive updates.
+This fork (1.7.0) needs **Blender 4.5 or newer** and also runs on 5.x. Builds for Blender 2.93 to 4.1 are in the [original repository's `releases` folder](https://github.com/jfranmatheu/Blender-Color-Picker/tree/main/releases). They don't receive updates.
 
 ### Which modes does it work in?
 
